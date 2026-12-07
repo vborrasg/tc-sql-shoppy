@@ -5,6 +5,7 @@ CREATE OR REPLACE TABLE shoppy.categorias (
 );
 
 
+
 CREATE OR REPLACE TABLE shoppy.piezas (
   codigo_pieza   INT64  NOT NULL,
   nombre_pieza     STRING NOT NULL,
