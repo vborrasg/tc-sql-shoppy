@@ -132,3 +132,33 @@ WHERE importe < 0;
 SELECT *
 FROM suministros
 WHERE fecha_entrega > DATETIME('now', 'localtime');
+
+
+-- TEST 7: Validación del cálculo de importes
+
+-- Comprobamos que el trigger calcula correctamente el importe
+-- de cada suministro, multiplicando el precio actual de la
+-- pieza por la cantidad y redondeando a dos decimales.
+
+
+SELECT s.*
+FROM suministros AS s
+JOIN piezas AS p
+ON s.codigo_pieza_sum = p.codigo_pieza
+WHERE s.importe != ROUND(p.precio_actual * s.cantidad, 2);
+
+
+-- Suministros con importe cero y precio positivo
+
+-- Detectamos posibles fallos del trigger comprobando que
+-- no existan suministros con importe igual a cero cuando
+-- tanto la cantidad como el precio de la pieza sean positivos.
+
+
+SELECT s.*
+FROM suministros AS s
+JOIN piezas AS p
+ON s.codigo_pieza_sum = p.codigo_pieza
+WHERE s.cantidad > 0
+AND p.precio_actual > 0
+AND s.importe = 0;
