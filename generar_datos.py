@@ -3,7 +3,7 @@
 import sqlite3
 import random
 from pathlib import Path
-from datetime import date, timedelta
+from datetime import datetime, timedelta
 from faker import Faker
 
 
@@ -205,10 +205,10 @@ for fila in cursor.fetchall():
 # SUMINISTROS
 # Intervalo de fechas de los suministros
 
-fecha_inicio = date(2024, 1, 1)
-fecha_fin = date(2025, 12, 31)
+fecha_inicio = datetime(2024, 1, 1, 0, 0, 0)
+fecha_fin = datetime(2025, 12, 31, 23, 59, 59)
 
-dias = (fecha_fin - fecha_inicio).days
+segundos = int((fecha_fin - fecha_inicio).total_seconds())
 
 
 # Obtener los códigos de proveedores
@@ -237,7 +237,7 @@ for i in range(3000):
     pieza = random.choice(codigos_piezas)
     cantidad = random.randint(1, 500)
 
-    fecha = fecha_inicio + timedelta(days=random.randint(0, dias))
+    fecha = fecha_inicio + timedelta(seconds=random.randint(0, segundos))
 
     conn.execute(
         """
@@ -245,7 +245,7 @@ for i in range(3000):
         (codigo_proveedor_sum, codigo_pieza_sum, cantidad, fecha_entrega)
         VALUES (?, ?, ?, ?)
         """,
-        (proveedor, pieza, cantidad, fecha.isoformat())
+        (proveedor, pieza, cantidad, fecha.isoformat(sep=" "))
     )
 
 conn.commit()
