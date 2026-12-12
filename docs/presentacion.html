@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TC SQL · Grupo 6 · Presentación · Murder Mystery y Shoppy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#FAF9F8;--panel:#FFFFFF;--ink:#121212;--muted:#5D5758;--line:#E3DEDD;--soft:#F2EEED;
+  --red:#E0202D;--red-soft:#FDE8EA;--on-red:#FFFFFF;--code:#17181C;--code-fg:#F2EFEE;--cover:#121212;--on-cover:#F5F2F1;
+  --kw:#FF7B85;--str:#F3C98B;--com:#8E9199;--fn:#8FCBFF;--ok:#14733F;--ok-soft:#E2F4EA;--bad:#B3261E;--bad-soft:#FBE7E5;--warn:#8A5A00;--warn-soft:#FBF0D5;
+  --display:"Archivo","Arial Black",system-ui,sans-serif;--body:"Source Sans 3",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141315;--panel:#1E1C1F;--ink:#F4F1F0;--muted:#B3ACAD;--line:#353134;--soft:#28252A;
+  --red:#FF5A66;--red-soft:#3A1B20;--on-red:#121212;--code:#0E0E11;--cover:#0C0C0E;
+  --ok:#6BD79B;--ok-soft:#183126;--bad:#FF8A80;--bad-soft:#3A1E1C;--warn:#F0C566;--warn-soft:#352A12;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141315;--panel:#1E1C1F;--ink:#F4F1F0;--muted:#B3ACAD;--line:#353134;--soft:#28252A;
+  --red:#FF5A66;--red-soft:#3A1B20;--on-red:#121212;--code:#0E0E11;--cover:#0C0C0E;
+  --ok:#6BD79B;--ok-soft:#183126;--bad:#FF8A80;--bad-soft:#3A1E1C;--warn:#F0C566;--warn-soft:#352A12;color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--body)}
+a{color:var(--red)}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+code{font-family:var(--mono);font-size:.86em}
+:not(pre)>code{background:var(--soft);border:1px solid var(--line);padding:1px 6px;border-radius:5px}
+img{max-width:100%;height:auto}
+
+/* barra superior */
+.bar{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1120px;margin:0 auto;padding:0 20px;min-height:58px;display:flex;align-items:center;gap:12px}
+.bar b{font:900 15px var(--display);letter-spacing:.02em;white-space:nowrap}
+.bar b span{color:var(--red)}
+.bar nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.bar nav::-webkit-scrollbar{display:none}
+.bar nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;padding:6px 10px;border-radius:6px;white-space:nowrap}
+.bar nav a:hover,.bar nav a.on{color:var(--ink);background:var(--soft)}
+.bar nav a.on{color:var(--red)}
+.tools{display:flex;align-items:center;gap:6px;flex:none}
+.btn-tool,.theme{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;height:32px;padding:0 10px;font:600 13px var(--body);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.btn-tool:hover,.theme:hover{background:var(--soft)}
+.btn-tool.active{background:var(--red);color:var(--on-red);border-color:var(--red)}
+.timer-box{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:2px 6px;height:32px}
+.timer-val{font:700 13px var(--mono);min-width:44px;text-align:center;color:var(--ink)}
+.timer-box.warn{background:var(--warn-soft);border-color:var(--warn)}
+.timer-box.warn .timer-val{color:var(--warn)}
+.timer-box.crit{background:var(--red-soft);border-color:var(--red)}
+.timer-box.crit .timer-val{color:var(--red)}
+.timer-btn{border:0;background:transparent;color:var(--ink);cursor:pointer;font:700 12px var(--body);padding:2px 5px;border-radius:4px}
+.timer-btn:hover{background:var(--panel)}
+.progress{height:3px;background:transparent}.progress i{display:block;height:100%;width:0;background:var(--red);transition:width .18s ease}
+
+main{max-width:1120px;margin:0 auto;padding:0 20px 88px}
+
+/* modo diapositivas */
+body.deck-mode main{padding-bottom:96px}
+body.deck-mode .slide-sec{display:none}
+body.deck-mode .slide-sec.slide-active{display:block}
+.deck-dock{display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:25;background:var(--cover);color:var(--on-cover);border:1px solid var(--line);border-radius:999px;padding:6px 10px;gap:10px;align-items:center;box-shadow:0 10px 28px rgba(0,0,0,.22)}
+body.deck-mode .deck-dock{display:inline-flex}
+.deck-dock button{border:1px solid #3D383A;background:#242123;color:#F5F2F1;border-radius:999px;padding:6px 14px;font:600 13px var(--body);cursor:pointer}
+.deck-dock button:hover:not(:disabled){background:var(--red);border-color:var(--red);color:#fff}
+.deck-dock button:disabled{opacity:.4;cursor:not-allowed}
+.deck-dock .deck-pos{font:700 13px var(--mono);padding:0 6px;color:#E5E0DF}
+
+/* portada */
+.hero{padding:52px 0 40px;border-bottom:1px solid var(--line)}
+.hero-banner{border-radius:12px;overflow:hidden;border:1px solid var(--line);margin-bottom:26px;max-height:170px;background:var(--cover)}
+.hero-banner img{width:100%;height:170px;object-fit:cover;display:block;opacity:.92}
+.eyebrow{font:700 13px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:10px}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.12;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(40px,7vw,74px);font-weight:900;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.8vw,38px);font-weight:900;letter-spacing:-.01em}
+h3{font-size:20px;font-weight:700}
+.lead{font-size:20px;color:var(--muted);max-width:780px;margin:0 0 24px}
+.hero-links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 24px}
+.pill-link{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:600 14px var(--body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.pill-link:hover{border-color:var(--red);color:var(--red)}
+.phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.phases a{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:10px;padding:14px 14px}
+.phases a:hover{border-color:var(--red);transform:translateY(-1px)}
+.phases .k{font:900 12px var(--display);color:var(--red);letter-spacing:.06em}
+.phases .t{font:700 17px var(--display);margin:3px 0 4px}
+.phases .d{font-size:14px;color:var(--muted);line-height:1.4}
+
+/* bloques y tarjetas */
+.phase{padding:56px 0 8px}
+.divider{background:var(--cover);color:var(--on-cover);border-radius:14px;padding:30px 32px 26px;margin-bottom:24px;position:relative;overflow:hidden}
+.divider .num{font:900 14px var(--display);letter-spacing:.14em;color:var(--red);text-transform:uppercase}
+.divider h2{color:var(--on-cover);margin:6px 0 6px}
+.divider p{margin:0;color:#BDB6B7}
+.why{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:10px;padding:14px 18px;margin:0 0 20px}
+.why h3{margin-bottom:4px;font-size:17px}
+.why p{margin:0}
+
+.step{display:grid;grid-template-columns:52px minmax(0,1fr);gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin:0 0 18px}
+.step .n{width:52px;height:52px;border-radius:10px;background:var(--red);color:var(--on-red);display:grid;place-items:center;font:900 22px var(--display)}
+.step h3{margin:2px 0 6px}
+.step .sub{color:var(--muted);margin:0 0 14px}
+.step p{margin:0 0 12px}
+.step>div>*:last-child{margin-bottom:0}
+
+.note{border-radius:8px;padding:12px 16px;margin:12px 0;font-size:16px}
+.note.ok{background:var(--ok-soft);border-left:4px solid var(--ok)}
+.note.warn{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.note.red{background:var(--red-soft);border-left:4px solid var(--red)}
+.note b{font-weight:700}
+
+/* KPIs y equipo */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi .val{font:900 28px var(--display);color:var(--red);line-height:1.1}
+.kpi .lbl{font:700 13px var(--body);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:4px}
+.kpi .hint{font-size:13px;color:var(--muted);margin-top:4px}
+
+.team-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.member{background:var(--soft);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:10px;padding:14px 15px}
+.member .role{font:700 12px var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--red)}
+.member h4{font:700 17px var(--display);margin:4px 0 2px}
+.member .handle{font:600 13px var(--mono);color:var(--muted);margin-bottom:8px}
+.member p{font-size:14px;margin:0;line-height:1.45}
+
+/* barras comparativas */
+.bar-list{display:grid;gap:10px;margin:12px 0 16px}
+.bar-row{background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:10px 14px}
+.bar-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.bar-name{font:700 15px var(--display)}
+.bar-meta{font:600 13px var(--mono);color:var(--muted)}
+.meter-group{display:grid;gap:5px}
+.meter{display:grid;grid-template-columns:110px 1fr 44px;gap:8px;align-items:center;font-size:13px}
+.meter-track{height:9px;background:var(--panel);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.meter-fill{height:100%;border-radius:999px;background:var(--red)}
+.meter-fill.alt{background:var(--ok)}
+.meter-fill.muted{background:#6B6566}
+
+/* filtros y chips */
+.filter-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px;align-items:center}
+.chip-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 12px;font:600 13px var(--body);cursor:pointer}
+.chip-btn:hover{background:var(--soft)}
+.chip-btn[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:var(--on-red)}
+.badge{display:inline-block;font:700 12px var(--mono);padding:2px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.badge.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.badge.red{background:var(--red-soft);color:var(--red);border-color:transparent}
+.badge.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+
+/* código */
+.code{position:relative;background:var(--code);color:var(--code-fg);border-radius:9px;margin:10px 0 14px}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto;font:400 13.5px/1.6 var(--mono);white-space:pre}
+.code .lbl{position:absolute;left:14px;top:-9px;background:var(--red);color:#fff;font:700 11px var(--body);letter-spacing:.06em;text-transform:uppercase;padding:1px 7px;border-radius:4px}
+.code.has-lbl pre{padding-top:20px}
+.copy{position:absolute;right:8px;top:8px;background:#2A2B31;color:#E6E3E2;border:1px solid #3A3B42;border-radius:6px;font:600 12px var(--body);padding:3px 9px;cursor:pointer;opacity:.9}
+.copy:hover{opacity:1;border-color:var(--red)}
+.com{color:var(--com)}.kw{color:var(--kw)}.str{color:var(--str)}.fn{color:var(--fn)}
+
+/* tablas */
+.tbl{overflow-x:auto;margin:10px 0 14px;border:1px solid var(--line);border-radius:9px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--panel)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 12.5px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+
+/* tabs accesibles (Modern Web Guidance: sin padding/background/border en el propio tabpanel) */
+.tabs{margin:10px 0 6px}
+.tablist{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tablist::-webkit-scrollbar{display:none}
+[role="tab"]{position:relative;flex:none;border:0;background:transparent;color:var(--muted);font:600 14.5px var(--body);padding:10px 14px;cursor:pointer;white-space:nowrap;border-radius:6px 6px 0 0}
+[role="tab"]:hover{color:var(--ink);background:var(--soft)}
+[role="tab"][aria-selected="true"]{color:var(--red)}
+[role="tab"][aria-selected="true"]::after{content:"";position:absolute;inset:auto 0 0;border-block-end:3px solid var(--red)}
+.panel-box{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+
+/* diagrama y columnas */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cols-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h4{margin:0 0 6px;font:700 16px var(--display)}
+.card ul{margin:0;padding-left:20px}
+.card.bad{background:var(--bad-soft);border-color:transparent}.card.bad h4{color:var(--bad)}
+.card.good{background:var(--ok-soft);border-color:transparent}.card.good h4{color:var(--ok)}
+
+.er-frame{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:12px}
+.er-thumb{border-radius:8px;border:1px solid var(--line);max-height:360px;object-fit:contain;background:#fff;margin:0 auto;display:block}
+.btn-action{border:1px solid var(--red);background:var(--red);color:var(--on-red);border-radius:7px;padding:7px 14px;font:700 14px var(--body);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn-action:hover{filter:brightness(1.06)}
+.btn-sec{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:7px;padding:7px 14px;font:600 14px var(--body);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn-sec:hover{background:var(--soft)}
+
+/* arquitectura vistas BigQuery */
+.arch{display:grid;gap:12px;margin:10px 0 16px}
+.arch-base{background:var(--cover);color:var(--on-cover);border-radius:10px;padding:14px 16px;text-align:center}
+.arch-base code{color:#FFD2D6;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}
+.arch-arrow{text-align:center;font:900 14px var(--mono);color:var(--red)}
+.arch-children{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.arch-child{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:10px;padding:12px 14px}
+
+/* tests y validador */
+.test-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.test-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}
+.test-item.pass{border-left:4px solid var(--ok)}
+.spoiler-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
+/* dialog modal (Modern Web Guidance) */
+dialog[open]{display:grid;gap:14px}
+dialog:modal{max-width:min(1060px,94vw);max-height:90vh;margin:auto;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);overscroll-behavior:contain;box-shadow:0 24px 64px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(12,12,14,.72);backdrop-filter:blur(3px);overflow:hidden;overscroll-behavior:contain}
+.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dialog-head h1{font-size:22px;margin:0}
+.dialog-img{max-height:72vh;width:100%;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line)}
+
+/* cierre */
+.final{background:var(--cover);color:var(--on-cover);border-radius:14px;padding:34px;text-align:center;margin-top:28px}
+.final h2{color:var(--on-cover)}
+.final p{color:#BDB6B7;margin:0 0 18px}
+.final-links{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+.final-links a{color:#fff;text-decoration:none;border:1px solid #3F3A3C;background:#1E1C1E;padding:7px 14px;border-radius:999px;font:600 14px var(--body)}
+.final-links a:hover{border-color:var(--red);background:var(--red)}
+
+@media (max-width:960px){
+  .phases{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi-grid,.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cols-3{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .cols,.arch-children,.test-grid{grid-template-columns:minmax(0,1fr)}
+  .bar b{display:none}
+  .bar nav{margin-left:0}
+  .meter{grid-template-columns:90px 1fr 40px}
+}
+@media (max-width:540px){
+  .phases,.kpi-grid,.team-grid{grid-template-columns:minmax(0,1fr)}
+  .step{grid-template-columns:minmax(0,1fr);padding:18px}
+  .step .n{width:44px;height:44px;font-size:20px}
+  .divider{padding:24px 20px}
+  .timer-box{display:none}
+}
+@media print{
+  .bar,.copy,.theme,.btn-tool,.timer-box,.deck-dock,.btn-action,.btn-sec{display:none!important}
+  body{background:#fff}
+  body.deck-mode .slide-sec{display:block!important}
+  .step,.phase{break-inside:avoid-page}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="in">
+    <b>TC SQL <span>·</span> Grupo 6</b>
+    <nav aria-label="Bloques de la presentación">
+      <a href="#equipo">1 · Equipo</a>
+      <a href="#parte1">2 · Mystery</a>
+      <a href="#parte2">3 · Shoppy</a>
+      <a href="#parte3">4 · BigQuery</a>
+      <a href="#retro">5 · Retrospectiva</a>
+    </nav>
+    <div class="tools">
+      <div class="timer-box" id="timer-box" title="Temporizador de 10 minutos para la exposición">
+        <span class="timer-val" id="timer-val" aria-live="off">10:00</span>
+        <button class="timer-btn" id="timer-toggle" type="button" aria-label="Iniciar o pausar temporizador">▶</button>
+        <button class="timer-btn" id="timer-reset" type="button" aria-label="Reiniciar temporizador">↺</button>
+      </div>
+      <button class="btn-tool" id="deck-toggle" type="button" aria-pressed="false" title="Alternar entre scroll continuo y vista por diapositivas">▶ Presentar</button>
+      <button class="theme" id="theme" type="button" aria-label="Cambiar tema claro u oscuro">◐ Tema</button>
+    </div>
+  </div>
+  <div class="progress"><i id="prog"></i></div>
+</header>
+
+<main id="main">
+
+<!-- ================= PORTADA ================= -->
+<section class="hero slide-sec slide-active" id="portada" data-slide="0">
+  <div class="hero-banner">
+    <img src="../img/banner_tc_sql.png" alt="Banner Team Challenge SQL · Murder Mystery y Shoppy">
+  </div>
+  <div class="eyebrow">The Bridge · Team Challenge · Sprint 06 · Grupo 6</div>
+  <h1>Murder Mystery y Shoppy</h1>
+  <p class="lead">Del análisis detectivesco en SQLite al diseño relacional normalizado, datos sintéticos reproducibles y explotación analítica en Google BigQuery. <b>Lunes 14 de diciembre · 10 minutos.</b></p>
+  <div class="hero-links">
+    <a class="pill-link" href="https://github.com/vborrasg/tc-sql-shoppy" target="_blank" rel="noopener">Repositorio en GitHub ↗</a>
+    <a class="pill-link" href="https://github.com/vborrasg/tc-sql-shoppy/pulse" target="_blank" rel="noopener">GitHub Pulse (PRs y Merges) ↗</a>
+    <a class="pill-link" href="../README.md">README.md</a>
+    <a class="pill-link" href="../AI_LOG.md">AI_LOG.md</a>
+  </div>
+  <div class="phases">
+    <a href="#equipo" data-goto="1"><div class="k">0:00 – 0:45</div><div class="t">El equipo</div><div class="d">Roles, flujo GitHub Pulse, PRs y merges cruzados</div></a>
+    <a href="#parte1" data-goto="2"><div class="k">0:45 – 3:00</div><div class="t">Parte I · Mystery</div><div class="d">3 pistas clave y ambos culpables validados</div></a>
+    <a href="#parte2" data-goto="3"><div class="k">3:00 – 5:30</div><div class="t">Parte II · Shoppy</div><div class="d">Modelo E/R, trigger, Faker y 17 tests a 0</div></a>
+    <a href="#parte3" data-goto="4"><div class="k">5:30 – 9:00</div><div class="t">Parte III · BigQuery</div><div class="d">Proyecto compartido, 3 vistas y 5 consultas</div></a>
+    <a href="#retro" data-goto="5"><div class="k">9:00 – 10:00</div><div class="t">Retrospectiva</div><div class="d">Aprendizajes, uso de IA y cierre</div></a>
+  </div>
+</section>
+
+<!-- ================= BLOQUE 1: EQUIPO Y GITHUB PULSE ================= -->
+<section class="phase slide-sec" id="equipo" data-slide="1">
+  <div class="divider">
+    <div class="num">Bloque 1 de 5 · 0:00 – 0:45</div>
+    <h2>El equipo y trabajo real en GitHub</h2>
+    <p>Rama <code>main</code> protegida · Issues · Pull Requests · Revisión cruzada · Merge por los 4 integrantes</p>
+  </div>
+
+  <div class="why">
+    <h3>Objetivo de organización</h3>
+    <p>Todo el código entró por Pull Request con revisión obligatoria de otro compañero distinto del autor. <b>Los 4 integrantes hemos abierto PRs y realizado Merges en <code>main</code>.</b></p>
+  </div>
+
+  <div class="team-grid">
+    <article class="member">
+      <div class="role">Scrum Master</div>
+      <h4>Víctor Borrás García</h4>
+      <div class="handle">@vborrasg</div>
+      <p>Setup inicial y entorno <code>uv</code>, Parte I (<i>Murder Mystery</i>), <code>README.md</code>, <code>AI_LOG.md</code> y presentación HTML.</p>
+    </article>
+    <article class="member">
+      <div class="role">Developer_1</div>
+      <h4>Jean-Marc Lostetter</h4>
+      <div class="handle">@jeanmarclostetter</div>
+      <p>Diseño del modelo E/R (<code>docs/modelo_shoppy.png</code>), esquema SQLite + trigger (<code>01_esquema.sql</code>) y <code>02_Modelo_Shoppy.ipynb</code>.</p>
+    </article>
+    <article class="member">
+      <div class="role">Developer_2</div>
+      <h4>Santiago González Palacios</h4>
+      <div class="handle">@uzink-dev</div>
+      <p>Datos sintéticos reproducibles con Faker (<code>generar_datos.py</code>, <code>shoppy.db</code>) y 17 tests de calidad (<code>02_tests_calidad.sql</code>).</p>
+    </article>
+    <article class="member">
+      <div class="role">Developer_3</div>
+      <h4>Almudena Mata Núñez</h4>
+      <div class="handle">@almmatnun</div>
+      <p>Proyecto BigQuery (<code>shoppy-tc-grupo6</code>), <code>03_Shoppy_BigQuery.ipynb</code>, tablas, vistas y consultas en <code>sql/bigquery/</code>.</p>
+    </article>
+  </div>
+
+  <article class="step">
+    <div class="n">1</div>
+    <div>
+      <h3>Resumen de GitHub Pulse · Colaboración verificada</h3>
+      <p class="sub">Actividad real registrada en <a href="https://github.com/vborrasg/tc-sql-shoppy/pulse" target="_blank" rel="noopener">github.com/vborrasg/tc-sql-shoppy/pulse</a> sobre la rama protegida <code>main</code>.</p>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="val">29</div><div class="lbl">Commits en main</div><div class="hint">Historial convencional completo</div></div>
+        <div class="kpi"><div class="val">11 / 13</div><div class="lbl">PRs mergeados</div><div class="hint">2 cerrados en iteración (#15, #16)</div></div>
+        <div class="kpi"><div class="val">10</div><div class="lbl">Issues creados</div><div class="hint">8 cerrados + #2 y #10 entrega final</div></div>
+        <div class="kpi"><div class="val">4 / 4</div><div class="lbl">PR + Merge cruzado</div><div class="hint">Todos crearon PR y aprobaron merge</div></div>
+      </div>
+
+      <div class="bar-list" aria-label="Participación por integrante en GitHub">
+        <div class="bar-row">
+          <div class="bar-top"><span class="bar-name">Víctor Borrás (@vborrasg)</span><span class="bar-meta">3 PRs mergeados (#13, #22, #23) · 5 Merges (#11, #12, #14, #17, #21) · 14 commits</span></div>
+          <div class="meter-group">
+            <div class="meter"><span>PRs autor</span><div class="meter-track"><div class="meter-fill" style="width:100%"></div></div><strong>3</strong></div>
+            <div class="meter"><span>Merges hechos</span><div class="meter-track"><div class="meter-fill alt" style="width:100%"></div></div><strong>5</strong></div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-top"><span class="bar-name">Jean-Marc Lostetter (@jeanmarclostetter)</span><span class="bar-meta">3 PRs mergeados (#11, #12, #21) · 3 Merges (#18, #19, #20) · 6 commits</span></div>
+          <div class="meter-group">
+            <div class="meter"><span>PRs autor</span><div class="meter-track"><div class="meter-fill" style="width:100%"></div></div><strong>3</strong></div>
+            <div class="meter"><span>Merges hechos</span><div class="meter-track"><div class="meter-fill alt" style="width:60%"></div></div><strong>3</strong></div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-top"><span class="bar-name">Santiago González (@uzink-dev)</span><span class="bar-meta">3 PRs mergeados (#14, #18, #19) · 1 Merge (#13) · 5 commits</span></div>
+          <div class="meter-group">
+            <div class="meter"><span>PRs autor</span><div class="meter-track"><div class="meter-fill" style="width:100%"></div></div><strong>3</strong></div>
+            <div class="meter"><span>Merges hechos</span><div class="meter-track"><div class="meter-fill alt" style="width:20%"></div></div><strong>1</strong></div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-top"><span class="bar-name">Almudena Mata (@almmatnun)</span><span class="bar-meta">2 PRs mergeados (#17, #20 + #15/#16) · 2 Merges (#22, #23) · 4 commits</span></div>
+          <div class="meter-group">
+            <div class="meter"><span>PRs autor</span><div class="meter-track"><div class="meter-fill" style="width:67%"></div></div><strong>2</strong></div>
+            <div class="meter"><span>Merges hechos</span><div class="meter-track"><div class="meter-fill alt" style="width:40%"></div></div><strong>2</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-row" role="group" aria-label="Filtrar Pull Requests por integrante">
+        <span style="font-size:14px;color:var(--muted);font-weight:600">Filtrar PRs (autor o revisor que mergea):</span>
+        <button class="chip-btn" type="button" data-pr-filter="all" aria-pressed="true">Todos (11)</button>
+        <button class="chip-btn" type="button" data-pr-filter="vborrasg" aria-pressed="false">Víctor</button>
+        <button class="chip-btn" type="button" data-pr-filter="jeanmarclostetter" aria-pressed="false">Jean-Marc</button>
+        <button class="chip-btn" type="button" data-pr-filter="uzink-dev" aria-pressed="false">Santiago</button>
+        <button class="chip-btn" type="button" data-pr-filter="almmatnun" aria-pressed="false">Almudena</button>
+      </div>
+
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr><th>PR</th><th>Rama / Tarea</th><th>Autor del PR</th><th>Mergeado por</th><th>Fecha</th></tr>
+          </thead>
+          <tbody id="pr-tbody">
+            <tr data-author="jeanmarclostetter" data-merger="vborrasg"><td><code>#11</code></td><td><code>feature/3-Disenar-modelo-shoppy</code> · Propuesta del modelo de datos</td><td>Jean-Marc (<code>@jeanmarclostetter</code>)</td><td><span class="badge ok">Víctor (@vborrasg)</span></td><td>06 dic</td></tr>
+            <tr data-author="jeanmarclostetter" data-merger="vborrasg"><td><code>#12</code></td><td><code>feature/4-esquema-sql-shoppy</code> · Creación BD Shoppy y esquema SQL</td><td>Jean-Marc (<code>@jeanmarclostetter</code>)</td><td><span class="badge ok">Víctor (@vborrasg)</span></td><td>06 dic</td></tr>
+            <tr data-author="uzink-dev" data-merger="vborrasg"><td><code>#14</code></td><td><code>feature/5-datos-sinteticos</code> · BD SQLite reproducible con Faker</td><td>Santiago (<code>@uzink-dev</code>)</td><td><span class="badge ok">Víctor (@vborrasg)</span></td><td>07 dic</td></tr>
+            <tr data-author="almmatnun" data-merger="vborrasg"><td><code>#17</code></td><td><code>feature_3/big_query_2</code> · Tablas y esquema en BigQuery</td><td>Almudena (<code>@almmatnun</code>)</td><td><span class="badge ok">Víctor (@vborrasg)</span></td><td>07 dic</td></tr>
+            <tr data-author="uzink-dev" data-merger="jeanmarclostetter"><td><code>#18</code></td><td><code>feature/5-datos-sinteticos-02</code> · Hora de entrega y regeneración BD</td><td>Santiago (<code>@uzink-dev</code>)</td><td><span class="badge ok">Jean-Marc (@jeanmarclostetter)</span></td><td>08 dic</td></tr>
+            <tr data-author="uzink-dev" data-merger="jeanmarclostetter"><td><code>#19</code></td><td><code>feature/6-tests-calidad</code> · Tests de calidad y validación Shoppy</td><td>Santiago (<code>@uzink-dev</code>)</td><td><span class="badge ok">Jean-Marc (@jeanmarclostetter)</span></td><td>08 dic</td></tr>
+            <tr data-author="almmatnun" data-merger="jeanmarclostetter"><td><code>#20</code></td><td><code>feature/5_big_query_3</code> · Vistas, consultas y notebook BigQuery</td><td>Almudena (<code>@almmatnun</code>)</td><td><span class="badge ok">Jean-Marc (@jeanmarclostetter)</span></td><td>09 dic</td></tr>
+            <tr data-author="vborrasg" data-merger="uzink-dev"><td><code>#13</code></td><td><code>feature/1-murder-mystery</code> · Investigación Murder Mystery resuelta</td><td>Víctor (<code>@vborrasg</code>)</td><td><span class="badge ok">Santiago (@uzink-dev)</span></td><td>12 dic</td></tr>
+            <tr data-author="jeanmarclostetter" data-merger="vborrasg"><td><code>#21</code></td><td><code>feature/1-shoppy-sqlite-consultas</code> · Primeras consultas en SQLite</td><td>Jean-Marc (<code>@jeanmarclostetter</code>)</td><td><span class="badge ok">Víctor (@vborrasg)</span></td><td>12 dic</td></tr>
+            <tr data-author="vborrasg" data-merger="almmatnun"><td><code>#22</code></td><td><code>feature/1-murder-mystery</code> · Cierre y validación de culpables</td><td>Víctor (<code>@vborrasg</code>)</td><td><span class="badge ok">Almudena (@almmatnun)</span></td><td>12 dic</td></tr>
+            <tr data-author="vborrasg" data-merger="almmatnun"><td><code>#23</code></td><td><code>feature/3-Disenar-modelo-shoppy</code> · Actualización final notebook II</td><td>Víctor (<code>@vborrasg</code>)</td><td><span class="badge ok">Almudena (@almmatnun)</span></td><td>12 dic</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- ================= BLOQUE 2: PARTE I · MURDER MYSTERY ================= -->
+<section class="phase slide-sec" id="parte1" data-slide="2">
+  <div class="divider">
+    <div class="num">Bloque 2 de 5 · 0:45 – 3:00</div>
+    <h2>Parte I · SQL Murder Mystery</h2>
+    <p>Investigación encadenada con SQL sobre <code>data/sql-murder-mystery.db</code> · 0 % IA · 2 culpables en 7 pasos</p>
+  </div>
+
+  <article class="step">
+    <div class="n">2</div>
+    <div>
+      <h3>Las 3 pistas clave y consultas SQL</h3>
+      <p class="sub">Navega por cada pista del notebook <code>01_Murder_Mystery.ipynb</code> (usa clic o flechas izquierda/derecha en las pestañas).</p>
+
+      <div class="tabs" data-tabs>
+        <div class="tablist" role="tablist" aria-label="Pistas de SQL Murder Mystery">
+          <button type="button" role="tab" id="mm-tab-1" aria-selected="true" tabindex="0">Pista 1 · Escena y testigos</button>
+          <button type="button" role="tab" id="mm-tab-2" aria-selected="false" tabindex="-1">Pista 2 · Gimnasio + Matrícula</button>
+          <button type="button" role="tab" id="mm-tab-3" aria-selected="false" tabindex="-1">Pista 3 · Confesión + Concierto (2 consultas)</button>
+        </div>
+
+        <div role="tabpanel" id="mm-panel-1" aria-labelledby="mm-tab-1" tabindex="0">
+          <div class="panel-box">
+            <p><b>Qué buscamos:</b> Recuperar el informe del asesinato del <code>15/01/2018</code> (<code>20180115</code>) en <code>SQL City</code> y cruzar los dos testigos con sus declaraciones.</p>
+            <div class="code has-lbl"><span class="lbl">SQLite · Paso 1 y 3</span><pre><span class="kw">SELECT</span> description
+<span class="kw">FROM</span> crime_scene_report
+<span class="kw">WHERE</span> type = <span class="str">'murder'</span> <span class="kw">AND</span> date = 20180115 <span class="kw">AND</span> city = <span class="str">'SQL City'</span>;
+
+<span class="com">-- Testigo 1 (última casa de Northwestern Dr) y Testigo 2 (Annabel en Franklin Ave)</span>
+<span class="kw">SELECT</span> p.id, p.name, i.transcript
+<span class="kw">FROM</span> person <span class="kw">AS</span> p
+<span class="kw">JOIN</span> interview <span class="kw">AS</span> i <span class="kw">ON</span> p.id = i.person_id
+<span class="kw">WHERE</span> (p.address_street_name = <span class="str">'Northwestern Dr'</span>
+       <span class="kw">AND</span> p.address_number = (<span class="kw">SELECT</span> <span class="fn">MAX</span>(address_number) <span class="kw">FROM</span> person <span class="kw">WHERE</span> address_street_name = <span class="str">'Northwestern Dr'</span>))
+   <span class="kw">OR</span> (p.name <span class="kw">LIKE</span> <span class="str">'Annabel%'</span> <span class="kw">AND</span> p.address_street_name = <span class="str">'Franklin Ave'</span>);</pre></div>
+            <div class="note ok"><b>Hallazgo:</b> <b>Morty Schapiro</b> (bolsa <i>Get Fit Now</i> <code>48Z%</code>, nivel <code>gold</code>, matrícula <code>%H42W%</code>) y <b>Annabel Miller</b> (coincidió con el asesino en el gimnasio el <code>20180109</code>).</div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="mm-panel-2" aria-labelledby="mm-tab-2" hidden="until-found">
+          <div class="panel-box">
+            <p><b>Qué buscamos:</b> Encadenar 4 tablas mediante <code>JOIN</code> (<code>get_fit_now_member</code>, <code>get_fit_now_check_in</code>, <code>person</code>, <code>drivers_license</code>) sin copiar IDs manualmente.</p>
+            <div class="code has-lbl"><span class="lbl">SQLite · Paso 5</span><pre><span class="kw">SELECT</span> p.id, p.name, m.id <span class="kw">AS</span> membership_id, m.membership_status,
+       c.check_in_date, d.gender, d.plate_number, d.car_make, d.car_model
+<span class="kw">FROM</span> get_fit_now_member <span class="kw">AS</span> m
+<span class="kw">JOIN</span> get_fit_now_check_in <span class="kw">AS</span> c <span class="kw">ON</span> m.id = c.membership_id
+<span class="kw">JOIN</span> person <span class="kw">AS</span> p <span class="kw">ON</span> m.person_id = p.id
+<span class="kw">JOIN</span> drivers_license <span class="kw">AS</span> d <span class="kw">ON</span> p.license_id = d.id
+<span class="kw">WHERE</span> m.id <span class="kw">LIKE</span> <span class="str">'48Z%'</span>
+  <span class="kw">AND</span> m.membership_status = <span class="str">'gold'</span>
+  <span class="kw">AND</span> c.check_in_date = 20180109
+  <span class="kw">AND</span> d.gender = <span class="str">'male'</span>
+  <span class="kw">AND</span> d.plate_number <span class="kw">LIKE</span> <span class="str">'%H42W%'</span>;</pre></div>
+            <div class="note ok"><b>Hallazgo:</b> De los dos socios del gimnasio (Joe Germuska <code>48Z7A</code> y Jeremy Bowers <code>48Z55</code>), solo <b>Jeremy Bowers</b> cumple la matrícula <code>0H42W2</code>.</div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="mm-panel-3" aria-labelledby="mm-tab-3" hidden="until-found">
+          <div class="panel-box">
+            <p><b>Qué buscamos:</b> Llegar al cerebro del crimen en <b>solo dos consultas</b>: (1) leer la declaración de Jeremy Bowers y (2) cruzar perfil físico, vehículo, 3 asistencias al concierto e ingresos.</p>
+            <div class="code has-lbl"><span class="lbl">SQLite · Pasos 6 y 7</span><pre><span class="com">-- Consulta 1/2: declaración de Jeremy Bowers</span>
+<span class="kw">SELECT</span> p.id, p.name, i.transcript
+<span class="kw">FROM</span> person <span class="kw">AS</span> p <span class="kw">JOIN</span> interview <span class="kw">AS</span> i <span class="kw">ON</span> p.id = i.person_id
+<span class="kw">WHERE</span> p.name = <span class="str">'Jeremy Bowers'</span>;
+
+<span class="com">-- Consulta 2/2: mujer, pelirroja, 65-67", Tesla Model S, 3 asistencias en dic 2017</span>
+<span class="kw">SELECT</span> p.id, p.name, d.height, d.hair_color, d.car_make, d.car_model,
+       inc.annual_income, <span class="fn">COUNT</span>(f.event_id) <span class="kw">AS</span> asistencias_concierto
+<span class="kw">FROM</span> person <span class="kw">AS</span> p
+<span class="kw">JOIN</span> drivers_license <span class="kw">AS</span> d <span class="kw">ON</span> p.license_id = d.id
+<span class="kw">JOIN</span> facebook_event_checkin <span class="kw">AS</span> f <span class="kw">ON</span> p.id = f.person_id
+<span class="kw">LEFT JOIN</span> income <span class="kw">AS</span> inc <span class="kw">ON</span> p.ssn = inc.ssn
+<span class="kw">WHERE</span> d.gender = <span class="str">'female'</span> <span class="kw">AND</span> d.hair_color = <span class="str">'red'</span>
+  <span class="kw">AND</span> d.height <span class="kw">BETWEEN</span> 65 <span class="kw">AND</span> 67
+  <span class="kw">AND</span> d.car_make = <span class="str">'Tesla'</span> <span class="kw">AND</span> d.car_model = <span class="str">'Model S'</span>
+  <span class="kw">AND</span> f.event_name <span class="kw">LIKE</span> <span class="str">'%SQL Symphony Concert%'</span>
+  <span class="kw">AND</span> f.date <span class="kw">BETWEEN</span> 20171201 <span class="kw">AND</span> 20171231
+<span class="kw">GROUP BY</span> p.id, p.name, d.height, d.hair_color, d.car_make, d.car_model, inc.annual_income
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(f.event_id) = 3;</pre></div>
+            <div class="note ok"><b>Hallazgo:</b> <b>Miranda Priestly</b> (66", pelo rojo, Tesla Model S, 3 asistencias e ingresos de <code>310.000 $</code>).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="spoiler-card" style="margin-top:14px">
+        <div>
+          <strong>Validación final con <code>comprobar()</code></strong>
+          <div id="culprit-status" style="font-size:14px;color:var(--muted)">Pulsa para revelar y validar ambos culpables durante la presentación.</div>
+        </div>
+        <button class="btn-action" id="reveal-culprits" type="button">Validar culpables (comprobar)</button>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- ================= BLOQUE 3: PARTE II · MODELO SHOPPY ================= -->
+<section class="phase slide-sec" id="parte2" data-slide="3">
+  <div class="divider">
+    <div class="num">Bloque 3 de 5 · 3:00 – 5:30</div>
+    <h2>Parte II · El modelo de datos de Shoppy</h2>
+    <p>Diagrama E/R · Normalización 3FN · Trigger de importe · 3.000 lotes deterministas · 17 tests a 0 filas</p>
+  </div>
+
+  <article class="step">
+    <div class="n">3</div>
+    <div>
+      <h3>Diagrama Entidad-Relación y decisiones de diseño</h3>
+      <p class="sub">Diseñado en <code>dbdiagram.io</code> y guardado en <code>docs/modelo_shoppy.png</code>. Haz clic en ampliar para mostrarlo a pantalla completa.</p>
+
+      <div class="er-frame">
+        <img class="er-thumb" src="modelo_shoppy.png" alt="Diagrama Entidad-Relación de Shoppy con categorias, piezas, proveedores y suministros">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <span style="font-size:14px;color:var(--muted)">4 tablas: <code>categorias (1:N) piezas</code> · <code>proveedores (1:N) suministros (N:1) piezas</code></span>
+          <button class="btn-action" type="button" id="open-er">🔍 Ampliar diagrama E/R</button>
+        </div>
+      </div>
+
+      <div class="tabs" data-tabs style="margin-top:18px">
+        <div class="tablist" role="tablist" aria-label="Decisiones técnicas de Shoppy">
+          <button type="button" role="tab" id="sh-tab-1" aria-selected="true" tabindex="0">Relación N:M y suministros</button>
+          <button type="button" role="tab" id="sh-tab-2" aria-selected="false" tabindex="-1">Normalización + Trigger</button>
+          <button type="button" role="tab" id="sh-tab-3" aria-selected="false" tabindex="-1">Datos Faker (seed 42)</button>
+          <button type="button" role="tab" id="sh-tab-4" aria-selected="false" tabindex="-1">17 Tests de calidad</button>
+        </div>
+
+        <div role="tabpanel" id="sh-panel-1" aria-labelledby="sh-tab-1" tabindex="0">
+          <div class="panel-box">
+            <ul>
+              <li><b>Por qué no basta una FK en <code>piezas</code> o <code>proveedores</code>:</b> un proveedor entrega muchas piezas distintas y una misma pieza puede proceder de distintos proveedores en fechas diferentes (relación <b>N:M</b>).</li>
+              <li><b>Tabla asociativa <code>suministros</code>:</b> PK autoincremental <code>codigo_suministros</code> + FKs <code>codigo_proveedor_sum</code> y <code>codigo_pieza_sum</code> + <code>cantidad</code>, <code>importe</code> y <code>fecha_entrega</code>.</li>
+              <li><b>Múltiples lotes en el mismo día:</b> <code>fecha_entrega</code> guarda fecha y hora (<code>YYYY-MM-DD HH:MM:SS</code>) y cada entrega tiene su propio identificador único de lote.</li>
+              <li><b>Integridad en SQLite:</b> <code>PRAGMA foreign_keys = ON</code> en cada conexión, <code>ON UPDATE CASCADE</code>, <code>ON DELETE RESTRICT</code> y <code>CHECK</code> para impedir cantidades <code>&lt;= 0</code>, precios negativos o textos vacíos.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="sh-panel-2" aria-labelledby="sh-tab-2" hidden="until-found">
+          <div class="panel-box">
+            <ul>
+              <li><b>1FN (valores atómicos):</b> todas las columnas guardan un único valor simple, sin listas ni grupos repetidos.</li>
+              <li><b>2FN (dependencia completa):</b> cada tabla tiene clave primaria simple y todos sus atributos dependen íntegramente de ella.</li>
+              <li><b>3FN (sin dependencias transitivas):</b> las categorías viven en su propia tabla. <b>Excepción justificada:</b> <code>importe</code> en <code>suministros</code> se almacena calculado para <b>congelar el importe histórico del lote</b> si el precio de la pieza cambia en el futuro.</li>
+            </ul>
+            <div class="code has-lbl"><span class="lbl">sql/01_esquema.sql · Trigger</span><pre><span class="kw">CREATE TRIGGER</span> trg_calcular_importe_suministro
+<span class="kw">AFTER INSERT ON</span> suministros
+<span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+    <span class="kw">UPDATE</span> suministros
+    <span class="kw">SET</span> importe = <span class="fn">ROUND</span>(
+        NEW.cantidad * (<span class="kw">SELECT</span> precio_actual <span class="kw">FROM</span> piezas <span class="kw">WHERE</span> codigo_pieza = NEW.codigo_pieza_sum),
+        2
+    )
+    <span class="kw">WHERE</span> codigo_suministros = NEW.codigo_suministros;
+<span class="kw">END</span>;</pre></div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="sh-panel-3" aria-labelledby="sh-tab-3" hidden="until-found">
+          <div class="panel-box">
+            <p><code>generar_datos.py</code> fija <code>random.seed(42)</code> y <code>Faker.seed(42)</code> (<code>es_ES</code>): <b>6 categorías</b>, <b>30 proveedores</b> (ciudad coherente con provincia), <b>100 piezas</b> y <b>3.000 suministros</b> (<code>2024-01-01</code> a <code>2025-12-31</code>).</p>
+            <div class="bar-list">
+              <div class="bar-row"><div class="bar-top"><span class="bar-name">Circuitos integrados (23 piezas)</span><span class="bar-meta">171.960 uds · 6.098.951,43 €</span></div><div class="meter-track"><div class="meter-fill" style="width:100%"></div></div></div>
+              <div class="bar-row"><div class="bar-top"><span class="bar-name">Conectores (22 piezas)</span><span class="bar-meta">165.716 uds · 1.289.610,53 €</span></div><div class="meter-track"><div class="meter-fill" style="width:96%"></div></div></div>
+              <div class="bar-row"><div class="bar-top"><span class="bar-name">Resistencias (18 piezas)</span><span class="bar-meta">138.042 uds · 146.289,01 €</span></div><div class="meter-track"><div class="meter-fill" style="width:80%"></div></div></div>
+              <div class="bar-row"><div class="bar-top"><span class="bar-name">Condensadores (15 piezas)</span><span class="bar-meta">119.721 uds · 293.065,54 €</span></div><div class="meter-track"><div class="meter-fill" style="width:70%"></div></div></div>
+              <div class="bar-row"><div class="bar-top"><span class="bar-name">Diodos (12 piezas)</span><span class="bar-meta">93.115 uds · 136.263,09 €</span></div><div class="meter-track"><div class="meter-fill" style="width:54%"></div></div></div>
+              <div class="bar-row"><div class="bar-top"><span class="bar-name">Transistores (10 piezas)</span><span class="bar-meta">73.725 uds · 347.850,75 €</span></div><div class="meter-track"><div class="meter-fill" style="width:43%"></div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="sh-panel-4" aria-labelledby="sh-tab-4" hidden="until-found">
+          <div class="panel-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+              <span><code>ejecutar_tests_calidad()</code> lanza las <b>17 comprobaciones</b> de <code>sql/02_tests_calidad.sql</code>.</span>
+              <button class="btn-action" id="run-tests-btn" type="button">▶ Simular ejecución de tests</button>
+            </div>
+            <div class="test-grid" id="test-grid">
+              <div class="test-item" data-test><span>TEST 1 · Claves primarias duplicadas (4 tablas)</span><span class="badge">Pendiente</span></div>
+              <div class="test-item" data-test><span>TEST 2 · Campos obligatorios vacíos (4 tablas)</span><span class="badge">Pendiente</span></div>
+              <div class="test-item" data-test><span>TEST 3 · Claves foráneas huérfanas (3 checks)</span><span class="badge">Pendiente</span></div>
+              <div class="test-item" data-test><span>TEST 4 · Cantidades no positivas (<code>&lt;= 0</code>)</span><span class="badge">Pendiente</span></div>
+              <div class="test-item" data-test><span>TEST 5 · Precios e importes negativos (2 checks)</span><span class="badge">Pendiente</span></div>
+              <div class="test-item" data-test><span>TEST 6 · Fechas futuras en suministros</span><span class="badge">Pendiente</span></div>
+              <div class="test-item" data-test><span>TEST 7 · Validación del trigger de importes (2 checks)</span><span class="badge">Pendiente</span></div>
+              <div class="test-item" data-test><span>Resumen global (17 comprobaciones)</span><span class="badge" id="tests-summary">0 / 7 bloques</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- ================= BLOQUE 4: PARTE III · BIGQUERY ================= -->
+<section class="phase slide-sec" id="parte3" data-slide="4">
+  <div class="divider">
+    <div class="num">Bloque 4 de 5 · 5:30 – 9:00</div>
+    <h2>Parte III · Shoppy en Google BigQuery</h2>
+    <p>Proyecto <code>shoppy-tc-grupo6</code> · Dataset <code>shoppy</code> (<code>EU</code>) · 3 vistas desnormalizadas · 5 consultas con control de coste</p>
+  </div>
+
+  <article class="step">
+    <div class="n">4</div>
+    <div>
+      <h3>Proyecto compartido, cuadre de carga y arquitectura de vistas</h3>
+      <p class="sub">Autenticación Sandbox con OAuth de usuario (<code>pydata-google-auth</code>), claves declaradas con <code>NOT ENFORCED</code> y validación previa en SQLite.</p>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="val" style="font-size:20px">shoppy-tc-grupo6</div><div class="lbl">ID del proyecto</div><div class="hint">Dataset <code>shoppy</code> · Región <code>EU</code></div></div>
+        <div class="kpi"><div class="val">3.136</div><div class="lbl">Filas cuadradas</div><div class="hint">6 + 30 + 100 + 3.000 (SQLite = BQ)</div></div>
+        <div class="kpi"><div class="val">17 / 17</div><div class="lbl">Tests calidad BQ</div><div class="hint"><code>04_tests_calidad_bigquery.sql</code> → 0 filas</div></div>
+        <div class="kpi"><div class="val">&lt; 0,11 MB</div><div class="lbl">Coste por consulta</div><div class="hint">Verificado con <code>coste()</code> dry run</div></div>
+      </div>
+
+      <div class="arch" aria-label="Arquitectura en capas de las vistas de BigQuery">
+        <div class="arch-base">
+          <strong>Capa base desnormalizada · <code>shoppy.vw_suministros_detalle</code></strong><br>
+          <span style="font-size:14px;color:#CFC9C8">Une <code>suministros</code> + <code>proveedores</code> + <code>piezas</code> + <code>categorias</code> una sola vez (incluye <code>mes</code> e <code>importe</code>)</span>
+        </div>
+        <div class="arch-arrow">▼ alimenta directamente a ▼</div>
+        <div class="arch-children">
+          <div class="arch-child">
+            <strong><code>shoppy.vw_resumen_mensual_proveedor</code></strong>
+            <p style="font-size:14px;color:var(--muted);margin:4px 0 0">Agregación mensual por proveedor: <code>lotes</code>, <code>unidades</code> e <code>importe</code>.</p>
+          </div>
+          <div class="arch-child">
+            <strong><code>shoppy.vw_riesgo_proveedor_unico</code></strong>
+            <p style="font-size:14px;color:var(--muted);margin:4px 0 0">Piezas servidas por <code>COUNT(DISTINCT id_proveedor) = 1</code> para alertas de compras.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs" data-tabs>
+        <div class="tablist" role="tablist" aria-label="SQL de las vistas en BigQuery">
+          <button type="button" role="tab" id="vw-tab-1" aria-selected="true" tabindex="0">vw_suministros_detalle</button>
+          <button type="button" role="tab" id="vw-tab-2" aria-selected="false" tabindex="-1">vw_resumen_mensual_proveedor</button>
+          <button type="button" role="tab" id="vw-tab-3" aria-selected="false" tabindex="-1">vw_riesgo_proveedor_unico</button>
+        </div>
+        <div role="tabpanel" id="vw-panel-1" aria-labelledby="vw-tab-1" tabindex="0">
+          <div class="panel-box">
+            <div class="code has-lbl"><span class="lbl">sql/bigquery/02_vistas.sql</span><pre><span class="kw">CREATE OR REPLACE VIEW</span> shoppy.vw_suministros_detalle <span class="kw">AS</span>
+<span class="kw">SELECT</span> s.codigo_suministros <span class="kw">AS</span> id_suministro, s.fecha_entrega <span class="kw">AS</span> fecha,
+       <span class="fn">DATE_TRUNC</span>(s.fecha_entrega, MONTH) <span class="kw">AS</span> mes,
+       p.codigo_proveedor <span class="kw">AS</span> id_proveedor, p.nombre_proveedor <span class="kw">AS</span> proveedor, p.ciudad, p.provincia,
+       pz.codigo_pieza <span class="kw">AS</span> id_pieza, pz.nombre_pieza <span class="kw">AS</span> pieza, pz.color,
+       c.nombre_categoria <span class="kw">AS</span> categoria, s.cantidad, pz.precio_actual <span class="kw">AS</span> precio,
+       (s.cantidad * pz.precio_actual) <span class="kw">AS</span> importe
+<span class="kw">FROM</span> shoppy.suministros <span class="kw">AS</span> s
+<span class="kw">INNER JOIN</span> shoppy.proveedores <span class="kw">AS</span> p <span class="kw">ON</span> s.codigo_proveedor_sum = p.codigo_proveedor
+<span class="kw">INNER JOIN</span> shoppy.piezas <span class="kw">AS</span> pz <span class="kw">ON</span> s.codigo_pieza_sum = pz.codigo_pieza
+<span class="kw">INNER JOIN</span> shoppy.categorias <span class="kw">AS</span> c <span class="kw">ON</span> pz.codigo_categoria_pieza = c.codigo_categoria;</pre></div>
+          </div>
+        </div>
+        <div role="tabpanel" id="vw-panel-2" aria-labelledby="vw-tab-2" hidden="until-found">
+          <div class="panel-box">
+            <div class="code has-lbl"><span class="lbl">sql/bigquery/02_vistas.sql</span><pre><span class="kw">CREATE OR REPLACE VIEW</span> shoppy.vw_resumen_mensual_proveedor <span class="kw">AS</span>
+<span class="kw">SELECT</span> mes, id_proveedor, <span class="fn">ANY_VALUE</span>(proveedor) <span class="kw">AS</span> proveedor,
+       <span class="fn">COUNT</span>(*) <span class="kw">AS</span> lotes, <span class="fn">SUM</span>(cantidad) <span class="kw">AS</span> unidades, <span class="fn">SUM</span>(importe) <span class="kw">AS</span> importe
+<span class="kw">FROM</span> shoppy.vw_suministros_detalle
+<span class="kw">GROUP BY</span> mes, id_proveedor;</pre></div>
+          </div>
+        </div>
+        <div role="tabpanel" id="vw-panel-3" aria-labelledby="vw-tab-3" hidden="until-found">
+          <div class="panel-box">
+            <div class="code has-lbl"><span class="lbl">sql/bigquery/02_vistas.sql</span><pre><span class="kw">CREATE OR REPLACE VIEW</span> shoppy.vw_riesgo_proveedor_unico <span class="kw">AS</span>
+<span class="kw">SELECT</span> id_pieza, <span class="fn">ANY_VALUE</span>(pieza) <span class="kw">AS</span> pieza, <span class="fn">ANY_VALUE</span>(categoria) <span class="kw">AS</span> categoria,
+       <span class="fn">ANY_VALUE</span>(proveedor) <span class="kw">AS</span> unico_proveedor,
+       <span class="fn">SUM</span>(cantidad) <span class="kw">AS</span> unidades_totales, <span class="fn">MAX</span>(fecha) <span class="kw">AS</span> ultimo_suministro
+<span class="kw">FROM</span> shoppy.vw_suministros_detalle
+<span class="kw">GROUP BY</span> id_pieza
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> id_proveedor) = 1;</pre></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="step">
+    <div class="n">5</div>
+    <div>
+      <h3>Explorador de las 5 consultas de negocio y tabla de diferencias</h3>
+      <p class="sub">Todas las consultas se lanzan sobre las vistas, sin <code>SELECT *</code>, listas para copiar y ejecutar en la consola de BigQuery.</p>
+
+      <div class="tabs" data-tabs>
+        <div class="tablist" role="tablist" aria-label="Consultas de negocio en BigQuery">
+          <button type="button" role="tab" id="bq-tab-1" aria-selected="true" tabindex="0">Q1 · Top 5 2025</button>
+          <button type="button" role="tab" id="bq-tab-2" aria-selected="false" tabindex="-1">Q2 · Categoría y año</button>
+          <button type="button" role="tab" id="bq-tab-3" aria-selected="false" tabindex="-1">Q3 · Piezas de riesgo</button>
+          <button type="button" role="tab" id="bq-tab-4" aria-selected="false" tabindex="-1">Q4 · Días sin suministro</button>
+          <button type="button" role="tab" id="bq-tab-5" aria-selected="false" tabindex="-1">Q5 · Líder por categoría</button>
+        </div>
+
+        <div role="tabpanel" id="bq-panel-1" aria-labelledby="bq-tab-1" tabindex="0">
+          <div class="panel-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+              <b>1. Los cinco proveedores con más importe suministrado en 2025</b>
+              <span class="badge ok">coste(): 0.1 MB (dry run)</span>
+            </div>
+            <div class="code has-lbl"><span class="lbl">Copiar para consola BigQuery</span><pre><span class="kw">SELECT</span> id_proveedor, <span class="fn">ANY_VALUE</span>(proveedor) <span class="kw">AS</span> proveedor, <span class="fn">SUM</span>(importe) <span class="kw">AS</span> importe_total_2025
+<span class="kw">FROM</span> shoppy.vw_resumen_mensual_proveedor
+<span class="kw">WHERE</span> <span class="fn">EXTRACT</span>(YEAR <span class="kw">FROM</span> mes) = 2025
+<span class="kw">GROUP BY</span> id_proveedor
+<span class="kw">ORDER BY</span> importe_total_2025 <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> 5;</pre></div>
+            <div class="tbl"><table>
+              <thead><tr><th>ID</th><th>Proveedor</th><th>Importe 2025</th></tr></thead>
+              <tbody>
+                <tr><td><code>6</code></td><td>Lerma y Gimenez S.L.</td><td><strong>220.723,70 €</strong></td></tr>
+                <tr><td><code>7</code></td><td>Logística Ibérica S.L.</td><td>210.475,85 €</td></tr>
+                <tr><td><code>30</code></td><td>Ojeda y Mir S.Com.</td><td>190.027,67 €</td></tr>
+                <tr><td><code>19</code></td><td>Hermanos Barceló S.A.</td><td>188.656,83 €</td></tr>
+                <tr><td><code>26</code></td><td>Promociones Ariño y asociados S.A.T.</td><td>160.491,85 €</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="bq-panel-2" aria-labelledby="bq-tab-2" hidden="until-found">
+          <div class="panel-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+              <b>2. Unidades suministradas por categoría y año</b>
+              <span class="badge ok">coste(): 0.098 MB (dry run)</span>
+            </div>
+            <div class="code has-lbl"><span class="lbl">Copiar para consola BigQuery</span><pre><span class="kw">SELECT</span> categoria, <span class="fn">EXTRACT</span>(YEAR <span class="kw">FROM</span> fecha) <span class="kw">AS</span> anio, <span class="fn">SUM</span>(cantidad) <span class="kw">AS</span> unidades_totales
+<span class="kw">FROM</span> shoppy.vw_suministros_detalle
+<span class="kw">GROUP BY</span> categoria, anio
+<span class="kw">ORDER BY</span> categoria, anio;</pre></div>
+            <div class="tbl"><table>
+              <thead><tr><th>Categoría</th><th>2024 (uds)</th><th>2025 (uds)</th><th>Variación</th></tr></thead>
+              <tbody>
+                <tr><td>Circuitos integrados</td><td>87.680</td><td>84.280</td><td>-3,9 %</td></tr>
+                <tr><td>Condensadores</td><td>60.690</td><td>59.031</td><td>-2,7 %</td></tr>
+                <tr><td>Conectores</td><td>80.836</td><td>84.880</td><td>+5,0 %</td></tr>
+                <tr><td>Diodos</td><td>43.889</td><td>49.226</td><td>+12,2 %</td></tr>
+                <tr><td>Resistencias</td><td>67.500</td><td>70.542</td><td>+4,5 %</td></tr>
+                <tr><td>Transistores</td><td>33.931</td><td>39.794</td><td>+17,3 %</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="bq-panel-3" aria-labelledby="bq-tab-3" hidden="until-found">
+          <div class="panel-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+              <b>3. Las diez piezas de riesgo (un único proveedor) con más unidades</b>
+              <span class="badge ok">coste(): 0.101 MB (dry run)</span>
+            </div>
+            <div class="code has-lbl"><span class="lbl">Copiar para consola BigQuery</span><pre><span class="kw">SELECT</span> id_pieza, pieza, categoria, unico_proveedor, unidades_totales, ultimo_suministro
+<span class="kw">FROM</span> shoppy.vw_riesgo_proveedor_unico
+<span class="kw">ORDER BY</span> unidades_totales <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> 10;</pre></div>
+            <div class="note ok"><b>Resultado: 0 filas.</b> Al distribuirse aleatoriamente 3.000 lotes entre 100 piezas y 30 proveedores, ninguna pieza depende de un único proveedor. La vista actúa como <b>sistema de alerta temprana</b> para compras si un proveedor deja de suministrar o aparece una pieza monopolizada.</div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="bq-panel-4" aria-labelledby="bq-tab-4" hidden="until-found">
+          <div class="panel-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+              <b>4. Piezas que llevan más días sin suministro a 30/11/2026</b>
+              <span class="badge ok">coste(): 0.076 MB (dry run)</span>
+            </div>
+            <div class="code has-lbl"><span class="lbl">Copiar para consola BigQuery</span><pre><span class="kw">SELECT</span> id_pieza, <span class="fn">ANY_VALUE</span>(pieza) <span class="kw">AS</span> pieza, <span class="fn">ANY_VALUE</span>(categoria) <span class="kw">AS</span> categoria,
+       <span class="fn">MAX</span>(fecha) <span class="kw">AS</span> ultimo_suministro,
+       <span class="fn">DATE_DIFF</span>(<span class="kw">DATE</span> <span class="str">'2026-11-30'</span>, <span class="kw">DATE</span>(<span class="fn">MAX</span>(fecha)), DAY) <span class="kw">AS</span> dias_sin_suministro
+<span class="kw">FROM</span> shoppy.vw_suministros_detalle
+<span class="kw">GROUP BY</span> id_pieza
+<span class="kw">ORDER BY</span> dias_sin_suministro <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> 10;</pre></div>
+            <div class="tbl"><table>
+              <thead><tr><th>ID</th><th>Pieza</th><th>Categoría</th><th>Último suministro</th><th>Días sin suministro</th></tr></thead>
+              <tbody>
+                <tr><td><code>26</code></td><td>Condensador REF-26</td><td>Condensadores</td><td>2025-06-30</td><td><strong>518 días</strong></td></tr>
+                <tr><td><code>68</code></td><td>Diodo REF-68</td><td>Diodos</td><td>2025-08-23</td><td>464 días</td></tr>
+                <tr><td><code>52</code></td><td>Circuito integrado REF-52</td><td>Circuitos integrados</td><td>2025-09-05</td><td>451 días</td></tr>
+                <tr><td><code>70</code></td><td>Condensador REF-70</td><td>Condensadores</td><td>2025-09-17</td><td>439 días</td></tr>
+                <tr><td><code>86</code></td><td>Resistencia REF-86</td><td>Resistencias</td><td>2025-09-24</td><td>432 días</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="bq-panel-5" aria-labelledby="bq-tab-5" hidden="until-found">
+          <div class="panel-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+              <b>5. Proveedor principal (más importe) de cada categoría con <code>ROW_NUMBER()</code> + <code>QUALIFY</code></b>
+              <span class="badge ok">coste(): 0.076 MB (dry run)</span>
+            </div>
+            <div class="code has-lbl"><span class="lbl">Copiar para consola BigQuery</span><pre><span class="kw">SELECT</span> categoria, id_proveedor, proveedor, <span class="fn">SUM</span>(importe) <span class="kw">AS</span> importe_categoria
+<span class="kw">FROM</span> shoppy.vw_suministros_detalle
+<span class="kw">GROUP BY</span> categoria, id_proveedor, proveedor
+<span class="kw">QUALIFY</span> <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> categoria <span class="kw">ORDER BY</span> <span class="fn">SUM</span>(importe) <span class="kw">DESC</span>) = 1
+<span class="kw">ORDER BY</span> categoria;</pre></div>
+            <div class="tbl"><table>
+              <thead><tr><th>Categoría</th><th>ID</th><th>Proveedor principal</th><th>Importe categoría</th></tr></thead>
+              <tbody>
+                <tr><td>Circuitos integrados</td><td><code>3</code></td><td>Restauración SR S.C.P</td><td><strong>300.123,95 €</strong></td></tr>
+                <tr><td>Condensadores</td><td><code>23</code></td><td>Infraestructuras Carlos S.L.N.E</td><td>14.741,76 €</td></tr>
+                <tr><td>Conectores</td><td><code>21</code></td><td>Gómez y asociados S.Com.</td><td>69.642,79 €</td></tr>
+                <tr><td>Diodos</td><td><code>13</code></td><td>Perea y Ríos S.L.N.E</td><td>7.329,36 €</td></tr>
+                <tr><td>Resistencias</td><td><code>12</code></td><td>Transportes YB S.A.</td><td>9.256,65 €</td></tr>
+                <tr><td>Transistores</td><td><code>22</code></td><td>Comercializadora LNWT S.L.N.E</td><td>25.452,98 €</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:20px">De SQLite a BigQuery: qué ha cambiado</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Aspecto</th><th>SQLite (Parte II)</th><th>BigQuery (Parte III)</th></tr></thead>
+        <tbody>
+          <tr><td><b>Tipos de datos</b></td><td><code>INTEGER</code>, <code>REAL</code>, <code>TEXT</code> (fecha como texto)</td><td><code>INT64</code>, <code>NUMERIC</code> (con <code>Decimal</code>), <code>STRING</code>, <code>DATE</code></td></tr>
+          <tr><td><b>Claves PK / FK</b></td><td>Se hacen cumplir con <code>PRAGMA foreign_keys = ON</code></td><td>Se declaran con <code>NOT ENFORCED</code> (documental + optimizador)</td></tr>
+          <tr><td><b>Fechas y funciones</b></td><td><code>DATETIME('now', 'localtime')</code> y <code>TRIM()</code> directo</td><td><code>CURRENT_DATETIME()</code>, <code>DATE_TRUNC</code>, <code>DATE_DIFF</code>, <code>CAST(... AS STRING)</code></td></tr>
+          <tr><td><b>Nombre de tablas</b></td><td><code>suministros</code></td><td>Calificadas con dataset: <code>shoppy.suministros</code></td></tr>
+          <tr><td><b>Coste de consulta</b></td><td>0 € (local en <code>data/shoppy.db</code>)</td><td>Pago por bytes leídos · estimado con <code>dry_run=True</code> (0,076–0,101 MB)</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </article>
+</section>
+
+<!-- ================= BLOQUE 5: RETROSPECTIVA E IA ================= -->
+<section class="phase slide-sec" id="retro" data-slide="5">
+  <div class="divider">
+    <div class="num">Bloque 5 de 5 · 9:00 – 10:00</div>
+    <h2>Retrospectiva y Registro de IA</h2>
+    <p>Qué funcionó · Qué nos frenó · Qué mejoraríamos · Trazabilidad en <code>AI_LOG.md</code></p>
+  </div>
+
+  <div class="cols-3">
+    <article class="card good">
+      <h4>✓ Qué fue bien</h4>
+      <ul>
+        <li><b>Trabajo real en equipo:</b> rama <code>main</code> protegida y los 4 miembros abrieron PRs y realizaron Merges cruzados.</li>
+        <li><b>Reproducibilidad 100 %:</b> entorno cerrado con <code>uv.lock</code> y semillas <code>42</code> deterministas.</li>
+        <li><b>Calidad garantizada:</b> 17/17 tests superados con <code>0</code> errores tanto en SQLite como en BigQuery.</li>
+        <li><b>Capa analítica limpia:</b> vistas encadenadas y consultas por debajo de <code>0,11 MB</code> sin <code>SELECT *</code>.</li>
+      </ul>
+    </article>
+    <article class="card bad">
+      <h4>✗ Qué costó más</h4>
+      <ul>
+        <li><b>Notebooks en Git:</b> resolver conflictos en archivos <code>.ipynb</code> (JSON) entre ramas concurrentes.</li>
+        <li><b>Salto de dialecto SQL:</b> adaptar funciones de fecha, <code>TRIM</code> y tipos <code>NUMERIC</code>/<code>DATE</code> al migrar a BigQuery.</li>
+        <li><b>Iteraciones iniciales en BigQuery:</b> ajustar PRs (<code>#15</code>, <code>#16</code> → <code>#17</code>) hasta cuadrar esquemas y nombres de fichero.</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h4>↺ Qué haríamos diferente</h4>
+      <ul>
+        <li><b>Regla estricta por notebook:</b> una sola persona editando cada <code>.ipynb</code> a la vez y siempre <i>Restart &amp; Run All</i> antes de abrir PR.</li>
+        <li><b>Convención de nombres temprana:</b> alinear desde el inicio rutas exactas como <code>sql/bigquery/04_tests_calidad_bigquery.sql</code>.</li>
+        <li><b>Validación continua:</b> revisar conflictos de merge antes de fusionar PRs paralelos al cierre del sprint.</li>
+      </ul>
+    </article>
+  </div>
+
+  <article class="step" style="margin-top:18px">
+    <div class="n">6</div>
+    <div>
+      <h3>Resumen de uso de IA (<code>AI_LOG.md</code>)</h3>
+      <p class="sub">Registro transparente de herramientas, nivel de autonomía y validación humana por todo el equipo.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Parte</th><th>Responsable</th><th>Herramienta</th><th>Nivel (0-3)</th><th>Prompts</th><th>¿Repetir sin IA?</th></tr></thead>
+        <tbody>
+          <tr><td>I · Murder Mystery</td><td>Víctor Borrás</td><td>—</td><td><span class="badge ok">0</span></td><td>0</td><td>sí</td></tr>
+          <tr><td>II · Diseño del modelo E/R</td><td>Jean-Marc Lostetter</td><td>—</td><td><span class="badge ok">0</span></td><td>0</td><td>sí</td></tr>
+          <tr><td>II · Esquema SQL</td><td>Jean-Marc Lostetter</td><td>Google IA / ChatGPT</td><td><span class="badge">1</span></td><td>~3</td><td>en parte</td></tr>
+          <tr><td>II · Datos sintéticos y tests</td><td>Santiago González y Jean-Marc</td><td>ChatGPT</td><td><span class="badge warn">2</span></td><td>~3</td><td>en parte</td></tr>
+          <tr><td>III · BigQuery (vistas y consultas)</td><td>Almudena Mata</td><td>Gemini</td><td><span class="badge">1</span></td><td>~10</td><td>en parte</td></tr>
+          <tr><td>Transversal · GitHub y HTML</td><td>Víctor Borrás</td><td>Gemini</td><td><span class="badge warn">2</span></td><td>~3</td><td>en parte</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </article>
+
+  <div class="final">
+    <h2>¡Gracias! · Turno de preguntas y demo en BigQuery</h2>
+    <p>Grupo 6 · Víctor Borrás · Jean-Marc Lostetter · Santiago González · Almudena Mata</p>
+    <div class="final-links">
+      <a href="https://github.com/vborrasg/tc-sql-shoppy" target="_blank" rel="noopener">GitHub Repo ↗</a>
+      <a href="https://github.com/vborrasg/tc-sql-shoppy/pulse" target="_blank" rel="noopener">GitHub Pulse ↗</a>
+      <a href="../README.md">README.md</a>
+      <a href="../AI_LOG.md">AI_LOG.md</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- Dock flotante para Modo Diapositivas -->
+<div class="deck-dock" role="region" aria-label="Controles de diapositivas">
+  <button type="button" id="slide-prev">← Anterior</button>
+  <span class="deck-pos" id="slide-pos">1 / 6</span>
+  <button type="button" id="slide-next">Siguiente →</button>
+</div>
+
+<!-- Modal nativo accesible para ampliar diagrama E/R (Modern Web Guidance) -->
+<dialog id="er-dialog" closedby="any" aria-labelledby="er-dialog-title">
+  <div class="dialog-head">
+    <h1 id="er-dialog-title">Diagrama Entidad-Relación · Shoppy</h1>
+    <form method="dialog">
+      <button type="submit" class="btn-sec" autofocus>✕ Cerrar</button>
+    </form>
+  </div>
+  <img class="dialog-img" src="modelo_shoppy.png" alt="Diagrama Entidad-Relación ampliado de la base de datos Shoppy">
+</dialog>
+
+<script>
+(function(){
+  var KEY='tcsql-pres-';
+  function get(k){try{return localStorage.getItem(KEY+k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(KEY+k,v)}catch(e){}}
+
+  // 1. Tema claro / oscuro
+  var root=document.documentElement, t=get('theme');
+  if(t) root.setAttribute('data-theme',t);
+  document.getElementById('theme').addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    var nx=cur==='dark'?'light':'dark';
+    root.setAttribute('data-theme',nx); set('theme',nx);
+  });
+
+  // 2. Botones de copiar código
+  document.querySelectorAll('.code').forEach(function(box){
+    var b=document.createElement('button');
+    b.className='copy'; b.type='button'; b.textContent='Copiar';
+    b.addEventListener('click',function(){
+      var txt=box.querySelector('pre').innerText;
+      var done=function(){b.textContent='Copiado';setTimeout(function(){b.textContent='Copiar'},1400)};
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,fallback)}else fallback();
+      function fallback(){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()}
+    });
+    box.appendChild(b);
+  });
+
+  // 3. Cronómetro de 10 minutos
+  var totalSec=600, rem=600, timerId=null;
+  var tBox=document.getElementById('timer-box'), tVal=document.getElementById('timer-val'), tBtn=document.getElementById('timer-toggle');
+  function renderTimer(){
+    var m=Math.floor(rem/60), s=rem%60;
+    tVal.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+    tBox.classList.toggle('warn', rem<=120 && rem>30);
+    tBox.classList.toggle('crit', rem<=30);
+  }
+  tBtn.addEventListener('click',function(){
+    if(timerId){clearInterval(timerId);timerId=null;tBtn.textContent='▶';return}
+    tBtn.textContent='❚❚';
+    timerId=setInterval(function(){
+      if(rem>0){rem--;renderTimer()}else{clearInterval(timerId);timerId=null;tBtn.textContent='▶'}
+    },1000);
+  });
+  document.getElementById('timer-reset').addEventListener('click',function(){
+    if(timerId){clearInterval(timerId);timerId=null}
+    rem=totalSec; tBtn.textContent='▶'; renderTimer();
+  });
+  renderTimer();
+
+  // 4. Modo Diapositivas vs Scroll continuo + Progreso
+  var slides=[].slice.call(document.querySelectorAll('.slide-sec'));
+  var links=[].slice.call(document.querySelectorAll('.bar nav a'));
+  var prog=document.getElementById('prog'), deckBtn=document.getElementById('deck-toggle');
+  var prevBtn=document.getElementById('slide-prev'), nextBtn=document.getElementById('slide-next'), posEl=document.getElementById('slide-pos');
+  var curSlide=0, deckMode=false;
+
+  function showSlide(idx){
+    curSlide=Math.max(0,Math.min(slides.length-1,idx));
+    slides.forEach(function(s,i){s.classList.toggle('slide-active',i===curSlide)});
+    posEl.textContent=(curSlide+1)+' / '+slides.length;
+    prevBtn.disabled=curSlide===0;
+    nextBtn.disabled=curSlide===slides.length-1;
+    links.forEach(function(a,i){a.classList.toggle('on',i===curSlide-1)});
+    if(deckMode){
+      prog.style.width=((curSlide+1)/slides.length*100)+'%';
+      scrollTo({top:0,behavior:'auto'});
+    }
+  }
+
+  function setDeck(on){
+    deckMode=on;
+    document.body.classList.toggle('deck-mode',on);
+    deckBtn.classList.toggle('active',on);
+    deckBtn.setAttribute('aria-pressed',String(on));
+    deckBtn.textContent=on?'☰ Scroll':'▶ Presentar';
+    if(on){showSlide(curSlide)}else{onScroll()}
+  }
+
+  deckBtn.addEventListener('click',function(){setDeck(!deckMode)});
+  prevBtn.addEventListener('click',function(){showSlide(curSlide-1)});
+  nextBtn.addEventListener('click',function(){showSlide(curSlide+1)});
+
+  document.querySelectorAll('[data-goto]').forEach(function(el){
+    el.addEventListener('click',function(e){
+      if(deckMode){e.preventDefault();showSlide(Number(el.getAttribute('data-goto')))}
+    });
+  });
+  links.forEach(function(a,i){
+    a.addEventListener('click',function(e){
+      if(deckMode){e.preventDefault();showSlide(i+1)}
+    });
+  });
+
+  document.addEventListener('keydown',function(e){
+    if(!deckMode) return;
+    var active=document.activeElement;
+    if(active && active.closest('[role="tablist"],dialog,input,textarea')) return;
+    if(e.key==='ArrowRight'){e.preventDefault();showSlide(curSlide+1)}
+    if(e.key==='ArrowLeft'){e.preventDefault();showSlide(curSlide-1)}
+  });
+
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+  function onScroll(){
+    if(deckMode) return;
+    var h=document.documentElement;
+    var p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+    prog.style.width=(Math.min(1,Math.max(0,p))*100)+'%';
+    var cur=-1;
+    secs.forEach(function(s,i){if(s && s.getBoundingClientRect().top<140) cur=i});
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur)});
+  }
+  addEventListener('scroll',onScroll,{passive:true});
+  onScroll();
+
+  // 5. Filtro interactivo de Pull Requests (GitHub Pulse)
+  var prButtons=[].slice.call(document.querySelectorAll('[data-pr-filter]'));
+  var prRows=[].slice.call(document.querySelectorAll('#pr-tbody tr'));
+  prButtons.forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var who=btn.getAttribute('data-pr-filter');
+      prButtons.forEach(function(b){b.setAttribute('aria-pressed',String(b===btn))});
+      prRows.forEach(function(r){
+        var show = who==='all' || r.getAttribute('data-author')===who || r.getAttribute('data-merger')===who;
+        r.hidden=!show;
+      });
+    });
+  });
+
+  // 6. Tabs accesibles (Modern Web Guidance: roving tabindex, flechas, hidden=until-found + beforematch)
+  document.querySelectorAll('[data-tabs]').forEach(function(group){
+    var tabs=[].slice.call(group.querySelectorAll('[role="tab"]'));
+    var panels=tabs.map(function(tab){return group.querySelector('[aria-labelledby="'+tab.id+'"]')});
+
+    function selectTab(target, focusTab){
+      tabs.forEach(function(tab,i){
+        var on=tab===target;
+        tab.setAttribute('aria-selected',String(on));
+        tab.tabIndex=on?0:-1;
+        if(on){
+          panels[i].removeAttribute('hidden');
+          panels[i].tabIndex=0;
+        }else{
+          panels[i].setAttribute('hidden','until-found');
+          panels[i].removeAttribute('tabindex');
+        }
+      });
+      target.scrollIntoView({block:'nearest',inline:'nearest'});
+      if(focusTab) target.focus();
+    }
+
+    tabs.forEach(function(tab,idx){
+      tab.addEventListener('click',function(){selectTab(tab,false)});
+      tab.addEventListener('keydown',function(e){
+        var nx=idx;
+        if(e.key==='ArrowRight') nx=(idx+1)%tabs.length;
+        else if(e.key==='ArrowLeft') nx=(idx-1+tabs.length)%tabs.length;
+        else if(e.key==='Home') nx=0;
+        else if(e.key==='End') nx=tabs.length-1;
+        else return;
+        e.preventDefault();
+        selectTab(tabs[nx],true);
+      });
+    });
+
+    panels.forEach(function(panel,i){
+      panel.addEventListener('beforematch',function(){selectTab(tabs[i],false)});
+    });
+  });
+
+  // 7. Validador interactivo Murder Mystery
+  var revealBtn=document.getElementById('reveal-culprits');
+  var culpritStatus=document.getElementById('culprit-status');
+  var revealed=false;
+  revealBtn.addEventListener('click',function(){
+    revealed=!revealed;
+    if(revealed){
+      culpritStatus.innerHTML='<span class="badge ok">comprobar("Jeremy Bowers") → Correcto</span> <span class="badge ok">comprobar("Miranda Priestly") → Correcto</span>';
+      revealBtn.textContent='Ocultar solución';
+    }else{
+      culpritStatus.textContent='Pulsa para revelar y validar ambos culpables durante la presentación.';
+      revealBtn.textContent='Validar culpables (comprobar)';
+    }
+  });
+
+  // 8. Simulador de tests de calidad (Part II)
+  var runTestsBtn=document.getElementById('run-tests-btn');
+  var testItems=[].slice.call(document.querySelectorAll('#test-grid [data-test]'));
+  var summaryEl=document.getElementById('tests-summary');
+  var testing=false;
+  runTestsBtn.addEventListener('click',function(){
+    if(testing) return;
+    testing=true;
+    runTestsBtn.disabled=true;
+    testItems.forEach(function(item,i){
+      item.classList.remove('pass');
+      var b=item.querySelector('.badge');
+      b.className='badge';
+      b.textContent=i===testItems.length-1?'0 / 7 bloques':'Pendiente';
+    });
+    var checks=testItems.slice(0,-1);
+    checks.forEach(function(item,idx){
+      setTimeout(function(){
+        item.classList.add('pass');
+        var b=item.querySelector('.badge');
+        b.className='badge ok';
+        b.textContent='✅ 0 filas';
+        summaryEl.textContent=(idx+1)+' / '+checks.length+' bloques';
+        if(idx===checks.length-1){
+          testItems[testItems.length-1].classList.add('pass');
+          summaryEl.className='badge ok';
+          summaryEl.textContent='17 / 17 OK · 0 errores';
+          runTestsBtn.disabled=false;
+          testing=false;
+        }
+      },(idx+1)*180);
+    });
+  });
+
+  // 9. Dialog nativo E/R con fallback de light-dismiss para Safari (Modern Web Guidance)
+  var erDialog=document.getElementById('er-dialog');
+  document.getElementById('open-er').addEventListener('click',function(){erDialog.showModal()});
+  if(!('closedBy' in HTMLDialogElement.prototype)){
+    var outside=function(e,d){
+      var r=d.getBoundingClientRect();
+      return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;
+    };
+    var pressedOutside=false;
+    erDialog.addEventListener('pointerdown',function(e){pressedOutside=outside(e,erDialog)});
+    erDialog.addEventListener('pointerup',function(e){if(pressedOutside&&outside(e,erDialog))erDialog.close()});
+  }
+})();
+</script>
+</body>
+</html>
